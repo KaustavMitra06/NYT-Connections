@@ -2,17 +2,38 @@ package org.overlake.finalproject;
 
 import android.os.Bundle;
 
-import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+
+import java.util.Arrays;
 
 public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.connections_game_host);
+
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread paramThread, Throwable paramThrowable) {
+                String s = Arrays.toString(paramThrowable.getStackTrace());
+            }
+        });
+
+        // When back pressed, navigate to the landing fragment.
+        OnBackPressedCallback callback = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // https://stackoverflow.com/a/63490692 shows how to get to the NavController.
+                NavHostFragment fragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.fragment_container_view);
+                NavController controller = fragment.getNavController();
+                controller.clearBackStack(R.id.landingFragment);
+                controller.navigate(R.id.landingFragment);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(callback);
     }
 }

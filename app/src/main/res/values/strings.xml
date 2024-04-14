@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">FinalProject</string>
+    <string name="connections">CONNECTIONS</string>
+    <string name="game_name">NYTimes Connections</string>
+    <string name="start_button">Play</string>
+    <string name="start_description">Find groups of four items that share something in common.\n • Select four items and tap Submit to check if your guess is correct.\n • Find the groups without making 4 mistakes!\n\nEach puzzle has exactly one solution. Watch out for words that seem to belong to multiple categories!\n\nEach group is assigned a color, which will be revealed as you solve:</string>
+    <string name="status_win">Win</string>
+    <string name="status_lose">Lose</string>
+    <string name="straightforward_tricky">Straightforward ➜ tricky</string>
+    <string name="create_four_groups_of_four">Create four groups of four!</string>
 </resources>
