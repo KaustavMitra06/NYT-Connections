@@ -8,4 +8,7 @@
     <string name="status_lose">Lose</string>
     <string name="straightforward_tricky">Straightforward ➜ tricky</string>
     <string name="create_four_groups_of_four">Create four groups of four!</string>
+    <string name="submit">Submit</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="deselect">Deselect</string>
 </resources>
