@@ -32,7 +32,6 @@ public class WordGridFragment extends Fragment {
         binding.shuffle.setOnClickListener(v -> game.shuffle());
         binding.submit.setOnClickListener(v -> game.submit());
 
-        game.setupGrid(wordGrid);
         return binding.getRoot();
     }
 }
