@@ -17,6 +17,8 @@ public class WordGridFragment extends Fragment implements GameNotification {
     private MyButtonsHash buttons;
     private int chancesRemaining = 4;
 
+    private Button[] countdownButtons;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -34,6 +36,14 @@ public class WordGridFragment extends Fragment implements GameNotification {
         binding.submit.setOnClickListener(v -> submit());
         binding.start.setOnClickListener(v -> restart());
         onSelectedChange(0);
+
+        countdownButtons = new Button[]
+                {
+                        binding.button0,
+                        binding.button1,
+                        binding.button2,
+                        binding.button3
+                };
 
         return binding.getRoot();
     }
@@ -65,6 +75,7 @@ public class WordGridFragment extends Fragment implements GameNotification {
             }
         }
         chancesRemaining--;
+        countdownButtons[chancesRemaining].setVisibility(View.INVISIBLE);
         if (chancesRemaining == 0) {
             endGame();
         }
