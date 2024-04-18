@@ -1,12 +1,10 @@
 package org.overlake.finalproject;
 
 import android.os.Bundle;
-
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
-
 import java.util.Arrays;
 
 public class MainActivity extends AppCompatActivity {
@@ -16,11 +14,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.connections_game_host);
 
-        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-            @Override
-            public void uncaughtException(Thread paramThread, Throwable paramThrowable) {
-                String s = Arrays.toString(paramThrowable.getStackTrace());
-            }
+        Thread.setDefaultUncaughtExceptionHandler((paramThread, paramThrowable) -> {
+            String s = Arrays.toString(paramThrowable.getStackTrace());
         });
 
         // When back pressed, navigate to the landing fragment.

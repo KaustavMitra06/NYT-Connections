@@ -26,6 +26,21 @@
         app:layout_constraintGuide_percent="0.2" />
 
     <android.widget.Button
+        android:id="@+id/start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rectangle_button_default"
+        android:text="@string/start_button"
+        android:textAppearance="@style/TextAppearance.AppCompat.Button"
+        android:textColor="@color/white"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintVertical_bias="0.668" />
+
+    <android.widget.Button
         android:id="@+id/deselect"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -43,9 +58,9 @@
         android:id="@+id/shuffle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/white"
         android:background="@drawable/rectangle_button_default"
         android:text="@string/shuffle"
+        android:textColor="@color/white"
         app:layout_constraintEnd_toStartOf="@+id/submit"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/deselect"
@@ -57,6 +72,7 @@
         android:layout_height="wrap_content"
         android:textColor="@color/white"
         android:background="@drawable/rectangle_button_default"
+        android:enabled="false"
         android:text="@string/submit"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"

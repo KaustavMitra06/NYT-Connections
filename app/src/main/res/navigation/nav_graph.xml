@@ -18,5 +18,9 @@
         android:id="@+id/wordGridFragment"
         android:name="org.overlake.finalproject.WordGridFragment"
         android:label="WordGridFragment"
-        tools:layout="@layout/fragment_word_grid"/>
+        tools:layout="@layout/fragment_word_grid">
+        <action
+            android:id="@+id/action_wordGridFragment_to_wordGridFragment"
+            app:destination="@id/wordGridFragment" />
+    </fragment>
 </navigation>
