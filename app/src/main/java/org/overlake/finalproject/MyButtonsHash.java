@@ -88,9 +88,10 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
                 wordsToMove.add(word);
         }
 
+        boolean anyAnimation = false;
         for (MyButton button : values()) {
             if (button.getY() == y && !button.getSelected()) {
-                get(wordsToMove.remove(0)).startSwap(button);
+                anyAnimation = get(wordsToMove.remove(0)).startSwap(button) || anyAnimation;
             }
         }
 
@@ -98,7 +99,7 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
             removeWords(wordGroup.words);
             new MyButton(this, grid, wordGroup.theme, wordGroup.level, solvedCount - 1);
             this.notification.onSolved(solvedCount);
-        }, 1500);
+        }, anyAnimation ? 1500 : 0);
     }
 
     /**

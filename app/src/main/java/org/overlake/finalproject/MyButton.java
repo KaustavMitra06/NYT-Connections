@@ -106,7 +106,7 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
         setBackgroundResource(selected ? R.drawable.rectangle_button_selected : R.drawable.rectangle_button_unselected);
     }
 
-    public void startSwap(MyButton other) {
+    public boolean startSwap(MyButton other) {
         if (other != this) {
             Animation first = moveTo(other);
             Animation second = other.moveTo(this);
@@ -114,7 +114,9 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
             buttonsHash.updateAnimation(1);
             startAnimation(first);
             other.startAnimation(second);
+            return true;
         }
+        return false;
     }
 
     /**

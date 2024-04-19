@@ -30,6 +30,9 @@ public class WordGroup {
         this.level = level;
         this.theme = theme + "\n" + words;
         this.words = words.split(",");
+        for (int i = 0; i < this.words.length; i++) {
+            this.words[i] = this.words[i].trim();
+        }
 
         if (this.words.length != 4) {
             throw new IllegalArgumentException("Words needs to be formatted as: word#1, word#2, word#3, word#4");
