@@ -15,10 +15,16 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
     private int selectedCount;
     private int animationCount;
 
-    public MyButtonsHash(GridLayout grid, GameNotification notification) {
+    public MyButtonsHash(GridLayout grid, GameNotification notification, WordGroup[] wordGroups) {
         super();
         this.grid = grid;
         this.notification = notification;
+
+        String[] allWords = new String[16];
+        for (int i = 0; i < wordGroups.length; i++) {
+            System.arraycopy(wordGroups[i].words, 0, allWords, i * 4, 4);
+        }
+        addWords(allWords);
     }
 
     public int getSelectedCount() {

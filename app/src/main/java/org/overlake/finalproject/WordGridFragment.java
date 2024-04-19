@@ -24,18 +24,14 @@ public class WordGridFragment extends Fragment implements GameNotification {
                              Bundle savedInstanceState) {
         binding = FragmentWordGridBinding.inflate(inflater);
 
-        initialize(new String[]{
-                "ORDERLY\nCLEAN, NEAT, TIDY, TRIM",
-                "AUGMENTATIVE PREFIXES\nHYPER, SUPER, UBER, ULTRA",
-                "BECOME LARGER\nBALLOON, MUSHROOM, SNOWBALL, SWELL",
-                "ITEMS IN CLASSIC KIDS' GAMES\nDOMINO, JACK, MARBLE, STICK"
-        });
-
         binding.deselect.setOnClickListener(v -> buttons.deselectAll());
         binding.shuffle.setOnClickListener(v -> buttons.shuffle());
         binding.submit.setOnClickListener(v -> submit());
         binding.start.setOnClickListener(v -> restart());
         onSelectedChange(0);
+
+        this.wordGroups = WordGroup.loadFromDatabase(getContext());
+        this.buttons = new MyButtonsHash(binding.wordGrid, this, this.wordGroups);
 
         countdownButtons = new Button[]
                 {
@@ -46,22 +42,6 @@ public class WordGridFragment extends Fragment implements GameNotification {
                 };
 
         return binding.getRoot();
-    }
-
-    public void initialize(String[] strings) {
-        if (strings.length != 4) {
-            throw new IllegalArgumentException("Need 4 sets of options.");
-        }
-
-        this.wordGroups = new WordGroup[4];
-        this.buttons = new MyButtonsHash(binding.wordGrid, this);
-        String[] allWords = new String[16];
-        for (int i = 0 ; i < strings.length; i++) {
-            wordGroups[i] = new WordGroup(i, strings[i]);
-            System.arraycopy(wordGroups[i].words, 0, allWords, i * 4, 4);
-        }
-
-        buttons.addWords(allWords);
     }
 
     /**
