@@ -11,4 +11,6 @@
     <string name="submit">Submit</string>
     <string name="shuffle">Shuffle</string>
     <string name="deselect">Deselect</string>
+    <string name="one_away">One away…</string>
+    <string name="already_guessed">Already guessed!</string>
 </resources>

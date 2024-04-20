@@ -24,10 +24,8 @@ public class LandingFragment extends Fragment {
         // Inflate the layout for this fragment
         FragmentLandingBinding binding = FragmentLandingBinding.inflate(inflater);
 
-        binding.start.setOnClickListener(v -> {
-            findNavController(v)
-                    .navigate(R.id.action_landingFragment_to_wordGridFragment);
-        });
+        binding.start.setOnClickListener(v -> findNavController(v)
+                .navigate(R.id.action_landingFragment_to_wordGridFragment));
 
         return binding.getRoot();
 

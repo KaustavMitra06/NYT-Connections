@@ -11,6 +11,7 @@ import android.widget.GridLayout;
 
 /**
  * MyButton class that manages the button within the grid.
+ * Theme buttons span all 4 columns of the grid.
  */
 public class MyButton extends androidx.appcompat.widget.AppCompatButton {
     public static final int[] drawables = {
@@ -30,6 +31,8 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
     // Destination text and format.
     private boolean nextSelected;
     private String nextText;
+    // Jiggle countdown from 6.
+    private int jiggle;
 
     /**
      * Creates the button for a word.
@@ -55,7 +58,9 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
             setBackgroundResource(drawables[x]);
         } else {
             setOnClickListener(v -> {
-                if (selected || buttonsHash.getSelectedCount() < 4) {
+                // If no animation in progress and not going to exceed 4 selections.
+                if (buttonsHash.getAnimationCount() == 0 &&
+                        (selected || buttonsHash.getSelectedCount() < 4)) {
                     setSelected(!selected);
                 }
             });
@@ -73,6 +78,9 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
         grid.addView(this, layoutParams);
     }
 
+    /**
+     * Remove the button and clean up the "selection count", buttons cache and grid layout.
+     */
     public void remove() {
         setVisibility(View.INVISIBLE);
         setSelected(false);
@@ -80,6 +88,12 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
         grid.removeView(this);
     }
 
+    /**
+     * Set the text of the button. Make the first line bold.
+     * If it is a normal button, update the buttons cache.
+     *
+     * @param text Display text on the button.
+     */
     private void setText(String text) {
         this.text = text;
 
@@ -89,23 +103,43 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
         spanString.setSpan(boldStyle, 0, index == -1 ? text.length() : index, 0);
         super.setText(spanString);
 
+        // Update lookup table for a normal word.
         if (!isTheme) {
             buttonsHash.put(text, this);
         }
     }
 
+    /**
+     * Get the number of buttons selected.
+     *
+     * @return selection count.
+     */
     public boolean getSelected() {
         return selected;
     }
 
+    /**
+     * Updates the selection on the button.
+     * Button cache will notify listeners with the new selection count.
+     *
+     * @param selected true if the button must be selected, false otherwise
+     */
     public void setSelected(boolean selected) {
         if (this.selected != selected) {
             this.selected = selected;
             buttonsHash.updateSelectedCount(selected ? 1 : -1);
         }
-        setBackgroundResource(selected ? R.drawable.rectangle_button_selected : R.drawable.rectangle_button_unselected);
+        setBackgroundResource(selected ?
+                R.drawable.rectangle_button_selected :
+                R.drawable.rectangle_button_unselected);
     }
 
+    /**
+     * Animation swapping of two buttons on the grid.
+     *
+     * @param other button to swap with.
+     * @return true if the swap is allowed i.e. not swapping with itself.
+     */
     public boolean startSwap(MyButton other) {
         if (other != this) {
             Animation first = moveTo(other);
@@ -117,6 +151,14 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Jiggle the button in 6 steps (up-down-up, right-left-right).
+     */
+    public void startJiggle() {
+        jiggle = 6;
+        nextJiggle();
     }
 
     /**
@@ -136,11 +178,42 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
         return animation;
     }
 
+    /**
+     * Callback when animation ends on the button as this is much more reliable than listening
+     * on the animation object.
+     */
     @Override
     protected void onAnimationEnd() {
         super.onAnimationEnd();
-        this.setText(nextText);
-        this.setSelected(nextSelected);
+
+        if (jiggle > 0) {
+            nextJiggle();
+        } else {
+            this.setText(nextText);
+            this.setSelected(nextSelected);
+        }
+
         buttonsHash.updateAnimation(-1);
+    }
+
+    /**
+     * Move the button up-down-up and then right-left-right really quickly.
+     */
+    private void nextJiggle() {
+        final int jigglePixels = 30;
+        final int jiggleDuration = 40;
+
+        nextText = this.text;
+        nextSelected = this.selected;
+        int y = jiggle == 6 ? 1 : jiggle == 5 ? -2 : jiggle == 4 ? 1 : 0;
+        int x = jiggle == 3 ? 1 : jiggle == 2 ? -2 : jiggle == 1 ? 1 : 0;
+        Animation animation = new TranslateAnimation(
+                0, x * jigglePixels,
+                0, y * jigglePixels);
+        animation.setDuration(jiggleDuration);
+        startAnimation(animation);
+
+        buttonsHash.updateAnimation(1);
+        jiggle--;
     }
 }
