@@ -5,9 +5,13 @@
     <color name="unselected">#FFEFEFE6</color>
     <color name="selected">#FF888888</color>
     <color name="prompt">#FF634133</color>
-    <color name="level0">#FFF9DF6D</color>
-    <color name="level1">#FFA0C35A</color>
-    <color name="level2">#FFB0C4EF</color>
-    <color name="level3">#FFBA81C5</color>
+    <color name="level0">#FFE9CF5D</color>
+    <color name="level0_gradient">#FFFFFF8D</color>
+    <color name="level1">#FF90B34A</color>
+    <color name="level1_gradient">#FFC0E37A</color>
+    <color name="level2">#FFA0B4DF</color>
+    <color name="level2_gradient">#FFD0E4FF</color>
+    <color name="level3">#FFAA71B5</color>
+    <color name="level3_gradient">#FFDAA1E5</color>
     <color name="app_background">#FF1E1E1E</color>
 </resources>

@@ -49,7 +49,7 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
 
         isTheme = text.contains("\n");
 
-        setTextSize(12f);
+        setTextSize(isTheme ? 16f : 12f);
         setTextColor(Color.BLACK);
         setText(text);
         setSelected(false);

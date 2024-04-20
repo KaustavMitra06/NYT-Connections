@@ -4,5 +4,7 @@
     android:shape="rectangle">
     <stroke android:width="0dp"/>
     <corners android:radius="10dp"/>
-    <solid android:color="@color/level3"/>
+    <gradient
+        android:startColor="@color/level3"
+        android:endColor="@color/level3_gradient"/>
 </shape>
