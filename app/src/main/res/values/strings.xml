@@ -13,4 +13,6 @@
     <string name="deselect">Deselect</string>
     <string name="one_away">One away…</string>
     <string name="already_guessed">Already guessed!</string>
+    <string name="multiplayer">Multi-player</string>
+    <string name="lost_better_luck_next_time">Lost\nBetter luck next time!</string>
 </resources>

@@ -14,11 +14,13 @@ import java.util.List;
  */
 public class MyButtonsHash extends Hashtable<String, MyButton> {
     private final GridLayout grid;
+    private final boolean isMultiPlayer;
     private final GameNotification notification;
     private final List<HashSet<String>> submitHistory;
     private int solvedCount = 0;
     private int selectedCount;
     private int animationCount;
+    private WordGroup removeWordGroup;
 
     /**
      * Create a mapping of words to buttons.
@@ -26,10 +28,12 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
      * @param grid         grid layout where the buttons are to be placed.
      * @param notification to let the game know when states change.
      * @param wordGroups   All 4 word groups that are part of the current game.
+     * @param isMultiPlayer    true if multiplayer game, false if single player.
      */
-    public MyButtonsHash(GridLayout grid, GameNotification notification, WordGroup[] wordGroups) {
+    public MyButtonsHash(GridLayout grid, GameNotification notification, WordGroup[] wordGroups, boolean isMultiPlayer) {
         super();
         this.grid = grid;
+        this.isMultiPlayer = isMultiPlayer;
         this.notification = notification;
         this.submitHistory = new ArrayList<>();
 
@@ -39,6 +43,8 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
         }
         addWords(allWords);
     }
+
+    public boolean isMultiPlayer() { return isMultiPlayer; }
 
     /**
      * Get the number of words selected.
@@ -77,10 +83,19 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
         if (Math.abs(increment) != 1) {
             throw new IllegalArgumentException("Increment must be 1 or -1 for notifications.");
         }
+        int prevCount = this.animationCount;
         this.animationCount += increment;
 
-        // Notify when animation is stopped (i.e. going to 0) or started (i.e. going to 1).
-        if (this.animationCount < 2) {
+        // Notify when animation is stopped (i.e. 1 going to 0) or started (i.e. 0 going to 1).
+        if (this.animationCount < 2 && prevCount < 2) {
+            // Special case of ending animation and we need to clean up word group.
+            if (this.animationCount == 0 && removeWordGroup != null) {
+                removeWords(removeWordGroup.words);
+                new MyButton(this, grid, removeWordGroup.theme, removeWordGroup.level, solvedCount - 1);
+                removeWordGroup = null;
+                this.notification.onSolved(solvedCount);
+            }
+
             this.notification.onAnimation(this.animationCount > 0);
         }
     }
@@ -201,26 +216,23 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
 
         // If no shuffling taking place, do not delay in displaying solved theme.
         // Update animation to block out UI changes by disabling buttons.
+        removeWordGroup = wordGroup;
         updateAnimation(1);
-        int animationDuration = 0;
         for (MyButton button : values()) {
             if (button.getY() == y && !button.getSelected()) {
                 MyButton other = get(wordsToMove.remove(0));
-                if (other != null && other.startSwap(button)) {
-                    animationDuration = 1100;
-                }
+                if (other != null) other.startSwap(button);
             }
         }
+        updateAnimation(-1);
+    }
 
-        // Replace the words by the theme button that spans the entire row.
-        grid.postDelayed(() -> {
-            removeWords(wordGroup.words);
-            new MyButton(this, grid, wordGroup.theme, wordGroup.level, solvedCount - 1);
-            this.notification.onSolved(solvedCount);
-
-            // Release animation to enable buttons.
-            updateAnimation(-1);
-        }, animationDuration);
+    /**
+     * Indicate "Lost" status as a row.
+     */
+    public void setLostStatus() {
+        String lost = grid.getResources().getString(R.string.lost_better_luck_next_time);
+        new MyButton(this, grid, lost, 0, solvedCount);
     }
 
     /**

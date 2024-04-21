@@ -10,32 +10,33 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
 import org.overlake.finalproject.databinding.FragmentWordGridBinding;
 
 /**
  * Main game fragment that controls the logic of the game.
  */
-public class WordGridFragment extends Fragment implements GameNotification {
+public class WordGridFragment extends BaseFragment implements GameNotification {
     private FragmentWordGridBinding binding;
     private WordGroup[] wordGroups;
     private MyButtonsHash buttons;
     private int chancesRemaining = 4;
     private Button[] countdownButtons;
+    private int playerId;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentWordGridBinding.inflate(inflater);
 
+        playerId = getPlayerId(container);
+        wordGroups = WordGroup.loadFromDatabase(getContext());
+        buttons = new MyButtonsHash(binding.wordGrid, this, this.wordGroups, playerId != -1);
+
         binding.deselect.setOnClickListener(v -> buttons.deselectAll());
         binding.shuffle.setOnClickListener(v -> buttons.shuffle());
         binding.submit.setOnClickListener(v -> submit());
-        binding.start.setOnClickListener(v -> restart());
+        binding.play.setOnClickListener(v -> restart());
         onSelectedChange(0);
-
-        this.wordGroups = WordGroup.loadFromDatabase(getContext());
-        this.buttons = new MyButtonsHash(binding.wordGrid, this, this.wordGroups);
 
         countdownButtons = new Button[]
                 {
@@ -44,6 +45,15 @@ public class WordGridFragment extends Fragment implements GameNotification {
                         binding.button2,
                         binding.button3
                 };
+
+        if (buttons.isMultiPlayer()) {
+            clearFragmentResult(GAME_OVER + 0);
+            clearFragmentResult(GAME_OVER + 1);
+            setFragmentResultListener(GAME_OVER + playerId, (requestKey, result) -> {
+                int player = result.getInt(STATUS);
+                endGame(player == playerId, false);
+            });
+        }
 
         return binding.getRoot();
     }
@@ -81,18 +91,29 @@ public class WordGridFragment extends Fragment implements GameNotification {
         chancesRemaining--;
         countdownButtons[chancesRemaining].setVisibility(View.INVISIBLE);
         if (chancesRemaining == 0) {
-            endGame();
+            endGame(false, true);
         }
     }
 
     /**
      * End the current game by swapping out buttons the user can click.
+     *
+     * @param won         true if the player won the game.
+     * @param notifyOther true if the other play needs to be notified.
      */
-    private void endGame() {
-        binding.submit.setVisibility(View.INVISIBLE);
-        binding.shuffle.setVisibility(View.INVISIBLE);
-        binding.deselect.setVisibility(View.INVISIBLE);
-        binding.start.setVisibility(View.VISIBLE);
+    private void endGame(boolean won, boolean notifyOther) {
+        if (!won) buttons.setLostStatus();
+
+        Utilities.updateVisibility(binding.submit, false);
+        Utilities.updateVisibility(binding.shuffle, false);
+        Utilities.updateVisibility(binding.deselect, false);
+        Utilities.updateVisibility(binding.play, true);
+
+        if (buttons.isMultiPlayer() && notifyOther) {
+            int otherPlayerId = playerId == 0 ? 1 : 0;
+            int winner = won ? playerId : otherPlayerId;
+            setFragmentResult(GAME_OVER + otherPlayerId, STATUS, winner);
+        }
     }
 
     /**
@@ -100,7 +121,9 @@ public class WordGridFragment extends Fragment implements GameNotification {
      */
     private void restart() {
         findNavController(binding.wordGrid)
-                .navigate(R.id.action_wordGridFragment_to_wordGridFragment);
+                .navigate(buttons.isMultiPlayer() ?
+                        R.id.action_multiUserFragment_self :
+                        R.id.action_singleUserFragment_self);
     }
 
     /**
@@ -112,8 +135,8 @@ public class WordGridFragment extends Fragment implements GameNotification {
      */
     @Override
     public void onSelectedChange(int selections) {
-        updateEnabled(binding.submit, selections == 4);
-        updateEnabled(binding.deselect, selections > 0);
+        Utilities.updateEnabled(binding.submit, selections == 4);
+        Utilities.updateEnabled(binding.deselect, selections > 0);
     }
 
     /**
@@ -123,7 +146,7 @@ public class WordGridFragment extends Fragment implements GameNotification {
      */
     @Override
     public void onAnimation(boolean inProgress) {
-        updateEnabled(binding.shuffle, !inProgress);
+        Utilities.updateEnabled(binding.shuffle, !inProgress);
         onSelectedChange(inProgress ? 0 : buttons.getSelectedCount());
     }
 
@@ -135,20 +158,7 @@ public class WordGridFragment extends Fragment implements GameNotification {
     @Override
     public void onSolved(int solved) {
         if (solved == 4) {
-            endGame();
+            endGame(true, true);
         }
-    }
-
-    /**
-     * With custom button resources, select the background depending on the state of the button.
-     *
-     * @param button  button to be enabled or disabled.
-     * @param enabled the state of the button.
-     */
-    private void updateEnabled(Button button, boolean enabled) {
-        button.setEnabled(enabled);
-        button.setBackgroundResource(enabled ?
-                R.drawable.rectangle_button_default :
-                R.drawable.rectangle_button_selected);
     }
 }

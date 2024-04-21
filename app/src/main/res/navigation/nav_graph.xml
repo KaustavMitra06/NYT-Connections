@@ -11,16 +11,28 @@
         android:label="LandingFragment"
         tools:layout="@layout/fragment_landing">
         <action
-            android:id="@+id/action_landingFragment_to_wordGridFragment"
-            app:destination="@id/wordGridFragment" />
+            android:id="@+id/action_landingFragment_to_multiUserFragment"
+            app:destination="@id/multiUserFragment" />
+        <action
+            android:id="@+id/action_landingFragment_to_singleUserFragment"
+            app:destination="@id/singleUserFragment" />
     </fragment>
     <fragment
-        android:id="@+id/wordGridFragment"
-        android:name="org.overlake.finalproject.WordGridFragment"
-        android:label="WordGridFragment"
-        tools:layout="@layout/fragment_word_grid">
+        android:id="@+id/multiUserFragment"
+        android:name="org.overlake.finalproject.MultiUserFragment"
+        android:label="MultiUserFragment"
+        tools:layout="@layout/fragment_multi_user">
         <action
-            android:id="@+id/action_wordGridFragment_to_wordGridFragment"
-            app:destination="@id/wordGridFragment" />
+            android:id="@+id/action_multiUserFragment_self"
+            app:destination="@id/multiUserFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/singleUserFragment"
+        android:name="org.overlake.finalproject.SingleUserFragment"
+        android:label="SingleUserFragment"
+        tools:layout="@layout/fragment_single_user">
+        <action
+            android:id="@+id/action_singleUserFragment_self"
+            app:destination="@id/singleUserFragment" />
     </fragment>
 </navigation>

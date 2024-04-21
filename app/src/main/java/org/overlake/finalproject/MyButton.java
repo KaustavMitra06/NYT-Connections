@@ -4,7 +4,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.style.StyleSpan;
-import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
 import android.widget.GridLayout;
@@ -21,7 +20,6 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
             R.drawable.rectangle_button_level3
     };
 
-    private final GridLayout grid;
     private final MyButtonsHash buttonsHash;
     private final StyleSpan boldStyle = new StyleSpan(Typeface.BOLD);
     private boolean selected;
@@ -45,11 +43,10 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
     public MyButton(MyButtonsHash buttonsHash, GridLayout grid, String text, int x, int y) {
         super(grid.getContext());
         this.buttonsHash = buttonsHash;
-        this.grid = grid;
 
         isTheme = text.contains("\n");
 
-        setTextSize(isTheme ? 16f : 12f);
+        setTextSize(isTheme && !buttonsHash.isMultiPlayer() ? 16f : 12f);
         setTextColor(Color.BLACK);
         setText(text);
         setSelected(false);
@@ -72,20 +69,22 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
          */
         GridLayout.LayoutParams layoutParams = new GridLayout.LayoutParams();
         layoutParams.width = 220; // GridLayout.LayoutParams.WRAP_CONTENT;
-        layoutParams.height = 220; // GridLayout.LayoutParams.WRAP_CONTENT;
+        layoutParams.height = buttonsHash.isMultiPlayer() ? GridLayout.LayoutParams.WRAP_CONTENT : 220;
         layoutParams.columnSpec = GridLayout.spec(isTheme ? 0 : x, isTheme ? 4 : 1, 1f);
         layoutParams.rowSpec = GridLayout.spec(y, 1, 1f);
         grid.addView(this, layoutParams);
     }
 
     /**
-     * Remove the button and clean up the "selection count", buttons cache and grid layout.
+     * Remove the button and clean up the "selection count", buttons cache.
      */
     public void remove() {
-        setVisibility(View.INVISIBLE);
         setSelected(false);
         buttonsHash.remove(this.text);
+        /* Do not remove these as animation crashes when view elements are deleted.
+        setVisibility(View.INVISIBLE);
         grid.removeView(this);
+         */
     }
 
     /**
@@ -138,9 +137,8 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
      * Animation swapping of two buttons on the grid.
      *
      * @param other button to swap with.
-     * @return true if the swap is allowed i.e. not swapping with itself.
      */
-    public boolean startSwap(MyButton other) {
+    public void startSwap(MyButton other) {
         if (other != this) {
             Animation first = moveTo(other);
             Animation second = other.moveTo(this);
@@ -148,9 +146,7 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
             buttonsHash.updateAnimation(1);
             startAnimation(first);
             other.startAnimation(second);
-            return true;
         }
-        return false;
     }
 
     /**

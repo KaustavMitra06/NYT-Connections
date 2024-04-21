@@ -25,9 +25,10 @@ public class LandingFragment extends Fragment {
         FragmentLandingBinding binding = FragmentLandingBinding.inflate(inflater);
 
         binding.start.setOnClickListener(v -> findNavController(v)
-                .navigate(R.id.action_landingFragment_to_wordGridFragment));
+                .navigate(binding.switchMultiPlayer.isChecked() ?
+                        R.id.action_landingFragment_to_multiUserFragment :
+                        R.id.action_landingFragment_to_singleUserFragment));
 
         return binding.getRoot();
-
     }
 }
