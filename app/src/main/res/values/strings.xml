@@ -15,4 +15,8 @@
     <string name="already_guessed">Already guessed!</string>
     <string name="multiplayer">Multi-player</string>
     <string name="lost_better_luck_next_time">Lost\nBetter luck next time!</string>
+    <string name="timer">Timer</string>
+    <string name="duration">120</string>
+    <string name="sql_select_words">SELECT * FROM Connections</string>
+    <string name="sql_update_words_used">UPDATE Connections SET used = used + 1 WHERE category=\'%1$s\'</string>
 </resources>

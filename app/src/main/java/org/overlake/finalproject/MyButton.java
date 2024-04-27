@@ -17,7 +17,8 @@ public class MyButton extends androidx.appcompat.widget.AppCompatButton {
             R.drawable.rectangle_button_level0,
             R.drawable.rectangle_button_level1,
             R.drawable.rectangle_button_level2,
-            R.drawable.rectangle_button_level3
+            R.drawable.rectangle_button_level3,
+            R.drawable.rectangle_button_warning
     };
 
     private final MyButtonsHash buttonsHash;

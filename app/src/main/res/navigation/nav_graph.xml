@@ -22,6 +22,9 @@
         android:name="org.overlake.finalproject.MultiUserFragment"
         android:label="MultiUserFragment"
         tools:layout="@layout/fragment_multi_user">
+        <argument
+            android:name="timer"
+            app:argType="boolean" />
         <action
             android:id="@+id/action_multiUserFragment_self"
             app:destination="@id/multiUserFragment" />
@@ -31,6 +34,9 @@
         android:name="org.overlake.finalproject.SingleUserFragment"
         android:label="SingleUserFragment"
         tools:layout="@layout/fragment_single_user">
+        <argument
+            android:name="timer"
+            app:argType="boolean" />
         <action
             android:id="@+id/action_singleUserFragment_self"
             app:destination="@id/singleUserFragment" />

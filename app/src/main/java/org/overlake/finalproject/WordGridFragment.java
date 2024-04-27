@@ -22,22 +22,24 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
     private int chancesRemaining = 4;
     private Button[] countdownButtons;
     private int playerId;
+    private boolean timerActive;
 
+    /**
+     * Called to have the fragment instantiate its user interface view.
+     *
+     * @param inflater           The LayoutInflater object that can be used to inflate
+     *                           any views in the fragment,
+     * @param container          If non-null, this is the parent view that the fragment's
+     *                           UI should be attached to.  The fragment should not add the view itself,
+     *                           but this can be used to generate the LayoutParams of the view.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     *                           from a previous saved state as given here.
+     * @return Return the View for the fragment's UI, or null.
+     */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentWordGridBinding.inflate(inflater);
-
-        playerId = getPlayerId(container);
-        wordGroups = WordGroup.loadFromDatabase(getContext());
-        buttons = new MyButtonsHash(binding.wordGrid, this, this.wordGroups, playerId != -1);
-
-        binding.deselect.setOnClickListener(v -> buttons.deselectAll());
-        binding.shuffle.setOnClickListener(v -> buttons.shuffle());
-        binding.submit.setOnClickListener(v -> submit());
-        binding.play.setOnClickListener(v -> restart());
-        onSelectedChange(0);
-
         countdownButtons = new Button[]
                 {
                         binding.button0,
@@ -46,14 +48,34 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
                         binding.button3
                 };
 
-        if (buttons.isMultiPlayer()) {
-            clearFragmentResult(GAME_OVER + 0);
-            clearFragmentResult(GAME_OVER + 1);
-            setFragmentResultListener(GAME_OVER + playerId, (requestKey, result) -> {
-                int player = result.getInt(STATUS);
-                endGame(player == playerId, false);
+        playerId = getPlayerId(container);
+        wordGroups = WordGroup.loadFromDatabase(getContext());
+        buttons = new MyButtonsHash(binding.wordGrid, this, this.wordGroups, playerId != SINGLE_PLAYER_ID);
+
+        binding.deselect.setOnClickListener(v -> buttons.deselectAll());
+        binding.shuffle.setOnClickListener(v -> buttons.shuffle());
+        binding.submit.setOnClickListener(v -> submit());
+        binding.play.setOnClickListener(v -> restart());
+        onSelectedChange(0);
+
+        // Listen for other player notifying that they won.
+        // Timer expiry fires this notification.
+        setFragmentResultListener(GAME_OVER + playerId, (requestKey, result) -> {
+            buttons.enqueueLost(() -> {
+                endGame(result.getInt(WINNER) == playerId, false);
+                return true;
             });
-        }
+        });
+
+        // Listen for timer ticks and update the progress bar.
+        setFragmentResultListener(TIMER + playerId, (requestKey, result) -> {
+            if (!timerActive) {
+                timerActive = true;
+                binding.progressBar.setVisibility(View.VISIBLE);
+            }
+            int step = result.getInt(TICK);
+            binding.progressBar.setProgress(step, true);
+        });
 
         return binding.getRoot();
     }
@@ -63,7 +85,9 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
      */
     public void submit() {
         if (!buttons.validSelection()) {
-            Toast.makeText(getContext(), R.string.already_guessed, Toast.LENGTH_SHORT).show();
+            if (!showToast(R.string.already_guessed)) {
+                buttons.jiggleIncorrectSelection();
+            }
             return;
         }
         int maxSolved = 0;
@@ -81,7 +105,9 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
                 buttons.setSolved(bestWordGroup);
                 return;
             case 3:
-                Toast.makeText(getContext(), R.string.one_away, Toast.LENGTH_SHORT).show();
+                if (!showToast(R.string.one_away)) {
+                    buttons.jiggleIncorrectSelection();
+                }
                 break;
             default:
                 buttons.jiggleIncorrectSelection();
@@ -93,6 +119,20 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
         if (chancesRemaining == 0) {
             endGame(false, true);
         }
+    }
+
+    /**
+     * Only in single player mode, show the toast.
+     *
+     * @param id Id in the string resource.
+     * @return true if the toast was shown, false otherwise.
+     */
+    private boolean showToast(int id) {
+        if (!buttons.isMultiPlayer()) {
+            Toast.makeText(getContext(), id, Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -108,11 +148,17 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
         Utilities.updateVisibility(binding.shuffle, false);
         Utilities.updateVisibility(binding.deselect, false);
         Utilities.updateVisibility(binding.play, true);
+        binding.progressBar.setVisibility(View.INVISIBLE);
 
-        if (buttons.isMultiPlayer() && notifyOther) {
-            int otherPlayerId = playerId == 0 ? 1 : 0;
-            int winner = won ? playerId : otherPlayerId;
-            setFragmentResult(GAME_OVER + otherPlayerId, STATUS, winner);
+        if (notifyOther) {
+            if (buttons.isMultiPlayer()) {
+                int otherPlayerId = playerId == 0 ? 1 : 0;
+                int winner = won ? playerId : otherPlayerId;
+                setFragmentResult(GAME_OVER + otherPlayerId, WINNER, winner);
+            }
+
+            // Let parent fragment know game is done so that the timer can be stopped.
+            setFragmentResult(GAME_OVER, WINNER, 0);
         }
     }
 
@@ -122,8 +168,9 @@ public class WordGridFragment extends BaseFragment implements GameNotification {
     private void restart() {
         findNavController(binding.wordGrid)
                 .navigate(buttons.isMultiPlayer() ?
-                        R.id.action_multiUserFragment_self :
-                        R.id.action_singleUserFragment_self);
+                        MultiUserFragmentDirections.actionMultiUserFragmentSelf(timerActive) :
+                        SingleUserFragmentDirections.actionSingleUserFragmentSelf(timerActive)
+                );
     }
 
     /**

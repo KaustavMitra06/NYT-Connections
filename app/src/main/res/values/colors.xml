@@ -2,6 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="green">#FF00FF00</color>
     <color name="unselected">#FFEFEFE6</color>
     <color name="selected">#FF888888</color>
     <color name="prompt">#FF634133</color>
@@ -13,5 +14,7 @@
     <color name="level2_gradient">#FFD0E4FF</color>
     <color name="level3">#FFAA71B5</color>
     <color name="level3_gradient">#FFDAA1E5</color>
-    <color name="app_background">#FF1E1E1E</color>
+    <color name="warning">#FFA02040</color>
+    <color name="warning_gradient">#FFF02040</color>
+    <color name="app_background">#FF101010</color>
 </resources>

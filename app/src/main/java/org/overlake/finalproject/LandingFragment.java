@@ -26,8 +26,10 @@ public class LandingFragment extends Fragment {
 
         binding.start.setOnClickListener(v -> findNavController(v)
                 .navigate(binding.switchMultiPlayer.isChecked() ?
-                        R.id.action_landingFragment_to_multiUserFragment :
-                        R.id.action_landingFragment_to_singleUserFragment));
+                        LandingFragmentDirections.actionLandingFragmentToMultiUserFragment(binding.switchTimer.isChecked()) :
+                        LandingFragmentDirections.actionLandingFragmentToSingleUserFragment(binding.switchTimer.isChecked())
+                )
+        );
 
         return binding.getRoot();
     }

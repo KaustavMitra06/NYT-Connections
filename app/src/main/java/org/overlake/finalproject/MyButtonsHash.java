@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Map words to buttons in the grid layout.
@@ -20,15 +21,17 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
     private int solvedCount = 0;
     private int selectedCount;
     private int animationCount;
-    private WordGroup removeWordGroup;
+
+    // List of actions that track cleanup operations after animation ends.
+    public final List<BooleanSupplier> onEndAnimationActions = new ArrayList<>();
 
     /**
      * Create a mapping of words to buttons.
      *
-     * @param grid         grid layout where the buttons are to be placed.
-     * @param notification to let the game know when states change.
-     * @param wordGroups   All 4 word groups that are part of the current game.
-     * @param isMultiPlayer    true if multiplayer game, false if single player.
+     * @param grid          grid layout where the buttons are to be placed.
+     * @param notification  to let the game know when states change.
+     * @param wordGroups    All 4 word groups that are part of the current game.
+     * @param isMultiPlayer true if multiplayer game, false if single player.
      */
     public MyButtonsHash(GridLayout grid, GameNotification notification, WordGroup[] wordGroups, boolean isMultiPlayer) {
         super();
@@ -44,7 +47,9 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
         addWords(allWords);
     }
 
-    public boolean isMultiPlayer() { return isMultiPlayer; }
+    public boolean isMultiPlayer() {
+        return isMultiPlayer;
+    }
 
     /**
      * Get the number of words selected.
@@ -83,19 +88,17 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
         if (Math.abs(increment) != 1) {
             throw new IllegalArgumentException("Increment must be 1 or -1 for notifications.");
         }
-        int prevCount = this.animationCount;
-        this.animationCount += increment;
+        int prevCount = animationCount;
+        animationCount += increment;
 
         // Notify when animation is stopped (i.e. 1 going to 0) or started (i.e. 0 going to 1).
-        if (this.animationCount < 2 && prevCount < 2) {
-            // Special case of ending animation and we need to clean up word group.
-            if (this.animationCount == 0 && removeWordGroup != null) {
-                removeWords(removeWordGroup.words);
-                new MyButton(this, grid, removeWordGroup.theme, removeWordGroup.level, solvedCount - 1);
-                removeWordGroup = null;
-                this.notification.onSolved(solvedCount);
+        if (animationCount < 2 && prevCount < 2) {
+            if (animationCount == 0) {
+                // Animation stopped, run cleanup actions.
+                while (!onEndAnimationActions.isEmpty()) {
+                    onEndAnimationActions.remove(0).getAsBoolean();
+                }
             }
-
             this.notification.onAnimation(this.animationCount > 0);
         }
     }
@@ -209,14 +212,20 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
         // Find words that are not on the correct row.
         List<String> wordsToMove = new ArrayList<>();
         for (String word : wordGroup.words) {
-            MyButton button =get(word);
+            MyButton button = get(word);
             if (button != null && button.getY() != y)
                 wordsToMove.add(word);
         }
 
-        // If no shuffling taking place, do not delay in displaying solved theme.
-        // Update animation to block out UI changes by disabling buttons.
-        removeWordGroup = wordGroup;
+        // Special case of ending animation and we need to clean up word group.
+        MyButtonsHash buttonsHash = this;
+        onEndAnimationActions.add(() -> {
+            removeWords(wordGroup.words);
+            new MyButton(buttonsHash, grid, wordGroup.themeWithWords, wordGroup.level, solvedCount - 1);
+            notification.onSolved(solvedCount);
+            return true;
+        });
+
         updateAnimation(1);
         for (MyButton button : values()) {
             if (button.getY() == y && !button.getSelected()) {
@@ -227,12 +236,18 @@ public class MyButtonsHash extends Hashtable<String, MyButton> {
         updateAnimation(-1);
     }
 
+    public void enqueueLost(BooleanSupplier endGame) {
+        updateAnimation(1);
+        onEndAnimationActions.add(endGame);
+        updateAnimation(-1);
+    }
+
     /**
      * Indicate "Lost" status as a row.
      */
     public void setLostStatus() {
         String lost = grid.getResources().getString(R.string.lost_better_luck_next_time);
-        new MyButton(this, grid, lost, 0, solvedCount);
+        new MyButton(this, grid, lost, 4, solvedCount);
     }
 
     /**
